@@ -6,8 +6,10 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// Version comes from the git tag in CI: -PappVersion=1.2.3
-val appVersion: String = (findProperty("appVersion") as String?)?.removePrefix("v") ?: "1.0.0"
+// Version: -PappVersion=v1.2.3 in CI, otherwise the VERSION file at the repo root.
+val appVersion: String = ((findProperty("appVersion") as String?)
+    ?: rootProject.file("VERSION").takeIf { it.exists() }?.readText()?.trim()
+    ?: "1.0.0").removePrefix("v")
 val appVersionCode: Int = appVersion.split(".").map { it.toIntOrNull() ?: 0 }
     .let { (it.getOrElse(0) { 0 } * 10000) + (it.getOrElse(1) { 0 } * 100) + it.getOrElse(2) { 0 } }
 

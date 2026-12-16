@@ -29,9 +29,9 @@ No expense data is ever sent. Automatic checks can be turned off in Settings →
 
 ## Releasing a new version
 
-1. Commit your changes to `main`.
-2. Tag and push: `git tag v1.0.1 && git push origin v1.0.1`
-3. The **Release** workflow tests, builds a signed APK (`versionName` = tag, `versionCode` = major*10000+minor*100+patch)
+1. Commit your changes, then change the `VERSION` file (e.g. `1.0.1`) and push to `main`.
+   (Pushing a tag like `v1.0.1` works too.)
+2. The **Release** workflow tests, builds a signed APK (`versionName` = tag, `versionCode` = major*10000+minor*100+patch)
    and publishes it as a GitHub Release. Installed apps will offer the update.
 
 Required repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
