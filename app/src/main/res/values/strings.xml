@@ -122,6 +122,33 @@
     <string name="widget_no_budget">Byudjet yo\'q</string>
     <string name="receipt_attached">Chek biriktirilgan</string>
     <string name="select_month">Oy</string>
+    <string name="debts_title">Qarzlar</string>
+    <string name="debt_add">Qarz berish</string>
+    <string name="debt_new">Yangi qarz</string>
+    <string name="debt_edit">Qarzni tahrirlash</string>
+    <string name="debts_empty">Hali hech kimga qarz bermagansiz. Pastdagi tugma bilan qo\'shing.</string>
+    <string name="debts_open">Qaytarilmagan</string>
+    <string name="debts_closed">Qaytarilgan</string>
+    <string name="debts_outstanding">Sizga qaytarilishi kerak</string>
+    <string name="debts_open_count">%1$d ta ochiq qarz</string>
+    <string name="debts_none_short">Kimgadir bergan qarzlaringizni yozib boring</string>
+    <string name="debt_person">Kimga berildi</string>
+    <string name="debt_person_required">Ismni kiriting</string>
+    <string name="time">Vaqt</string>
+    <string name="debt_returned_label">Qaytarildi</string>
+    <string name="debt_of_total">jami %1$s</string>
+    <string name="debt_given_on">Berilgan: %1$s</string>
+    <string name="debt_amount_line">Summa: %1$s</string>
+    <string name="debt_returned_line">Qaytarildi: %1$s</string>
+    <string name="debt_remaining_line">Qoldi: %1$s</string>
+    <string name="debt_closed_on">To\'liq qaytarildi: %1$s</string>
+    <string name="debt_mark_returned">To\'liq qaytarildi</string>
+    <string name="debt_partial_return">Qisman qaytarildi</string>
+    <string name="debt_return_amount">Qaytarilgan summa</string>
+    <string name="debt_reopen">Qayta ochish</string>
+    <string name="close">Yopish</string>
+    <string name="debt_delete_title">Qarzni o\'chirasizmi?</string>
+    <string name="debt_delete_text">%1$s, %2$s. Bu yozuv butunlay o\'chadi.</string>
     <string-array name="months">
         <item>Yanvar</item>
         <item>Fevral</item>

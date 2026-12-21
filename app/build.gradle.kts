@@ -68,6 +68,9 @@ android {
         @Suppress("UnstableApiUsage")
         generateLocaleConfig = true
     }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
@@ -108,4 +111,8 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
+    // Database migration test (runs the real SQLite through Robolectric).
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    kspTest(libs.room.compiler)
 }

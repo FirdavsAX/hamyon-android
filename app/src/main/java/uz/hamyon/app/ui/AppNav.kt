@@ -47,6 +47,8 @@ import uz.hamyon.app.R
 import uz.hamyon.app.ui.budgets.BudgetsScreen
 import uz.hamyon.app.ui.categories.CategoriesScreen
 import uz.hamyon.app.ui.components.LocalSnackbar
+import uz.hamyon.app.ui.debts.DebtEditScreen
+import uz.hamyon.app.ui.debts.DebtsScreen
 import uz.hamyon.app.ui.detail.DetailScreen
 import uz.hamyon.app.ui.edit.EditScreen
 import uz.hamyon.app.ui.history.HistoryScreen
@@ -65,9 +67,12 @@ object Routes {
     const val CATEGORIES = "categories"
     const val EDIT = "edit?id={id}&income={income}"
     const val DETAIL = "detail/{id}"
+    const val DEBTS = "debts"
+    const val DEBT_EDIT = "debt_edit?id={id}"
 
     fun edit(id: Long = 0, income: Boolean = false) = "edit?id=$id&income=$income"
     fun detail(id: Long) = "detail/$id"
+    fun debtEdit(id: Long = 0) = "debt_edit?id=$id"
 }
 
 private data class Tab(val route: String, val label: Int, val icon: ImageVector)
@@ -155,8 +160,20 @@ fun HamyonApp(updates: UpdateViewModel, startAdd: Boolean, onStartAddConsumed: (
                         onOpenBudgets = { nav.switchTab(Routes.BUDGETS) },
                         onOpenHistory = { nav.switchTab(Routes.HISTORY) },
                         onOpenTransaction = { nav.navigate(Routes.detail(it)) },
+                        onOpenDebts = { nav.navigate(Routes.DEBTS) },
                     )
                 }
+                composable(Routes.DEBTS) {
+                    DebtsScreen(
+                        onBack = { nav.popBackStack() },
+                        onAdd = { nav.navigate(Routes.debtEdit()) },
+                        onEdit = { nav.navigate(Routes.debtEdit(it)) },
+                    )
+                }
+                composable(
+                    Routes.DEBT_EDIT,
+                    arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }),
+                ) { DebtEditScreen(onBack = { nav.popBackStack() }) }
                 composable(Routes.HISTORY) {
                     HistoryScreen(tabPadding, onOpenTransaction = { nav.navigate(Routes.detail(it)) })
                 }

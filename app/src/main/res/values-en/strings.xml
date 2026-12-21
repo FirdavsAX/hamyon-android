@@ -121,6 +121,33 @@
     <string name="widget_no_budget">No budget</string>
     <string name="receipt_attached">Receipt attached</string>
     <string name="select_month">Month</string>
+    <string name="debts_title">Debts</string>
+    <string name="debt_add">Lend money</string>
+    <string name="debt_new">New debt</string>
+    <string name="debt_edit">Edit debt</string>
+    <string name="debts_empty">You haven\'t lent money to anyone yet. Add it with the button below.</string>
+    <string name="debts_open">Not returned</string>
+    <string name="debts_closed">Returned</string>
+    <string name="debts_outstanding">Owed to you</string>
+    <string name="debts_open_count">%1$d open debts</string>
+    <string name="debts_none_short">Keep track of money you lend to people</string>
+    <string name="debt_person">Lent to</string>
+    <string name="debt_person_required">Enter a name</string>
+    <string name="time">Time</string>
+    <string name="debt_returned_label">Returned</string>
+    <string name="debt_of_total">of %1$s</string>
+    <string name="debt_given_on">Given: %1$s</string>
+    <string name="debt_amount_line">Amount: %1$s</string>
+    <string name="debt_returned_line">Returned: %1$s</string>
+    <string name="debt_remaining_line">Left: %1$s</string>
+    <string name="debt_closed_on">Fully returned: %1$s</string>
+    <string name="debt_mark_returned">Fully returned</string>
+    <string name="debt_partial_return">Partly returned</string>
+    <string name="debt_return_amount">Amount returned</string>
+    <string name="debt_reopen">Reopen</string>
+    <string name="close">Close</string>
+    <string name="debt_delete_title">Delete this debt?</string>
+    <string name="debt_delete_text">%1$s, %2$s. This record will be removed for good.</string>
     <string-array name="months">
         <item>January</item>
         <item>February</item>

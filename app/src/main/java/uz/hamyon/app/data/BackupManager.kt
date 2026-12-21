@@ -9,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import uz.hamyon.app.data.db.BudgetEntity
 import uz.hamyon.app.data.db.CategoryEntity
+import uz.hamyon.app.data.db.DebtEntity
 import uz.hamyon.app.data.db.TransactionEntity
 import uz.hamyon.app.domain.Csv
 import uz.hamyon.app.domain.Months
@@ -60,6 +61,7 @@ class BackupManager @Inject constructor(
 
     suspend fun backup(uri: Uri) = withContext(Dispatchers.IO) {
         val (cats, txs, budgets) = repository.snapshotAll()
+        val debts = repository.allDebts()
         val json = JSONObject().apply {
             put("format", "hamyon-backup")
             put("version", 1)
@@ -67,6 +69,7 @@ class BackupManager @Inject constructor(
             put("categories", JSONArray(cats.map { it.toJson() }))
             put("transactions", JSONArray(txs.map { it.toJson() }))
             put("budgets", JSONArray(budgets.map { it.toJson() }))
+            put("debts", JSONArray(debts.map { it.toJson() }))
         }
         val out = context.contentResolver.openOutputStream(uri) ?: error("Cannot open file")
         ZipOutputStream(out.buffered()).use { zip ->
@@ -114,7 +117,9 @@ class BackupManager @Inject constructor(
             }
         }
         val budgets = data.getJSONArray("budgets").objects().map { it.toBudget() }
-        repository.replaceAll(cats, txs, budgets)
+        // Backups made before v1.1.0 have no "debts": the current debts are kept then.
+        val debts = data.optJSONArray("debts")?.objects()?.map { it.toDebt() }
+        repository.replaceAll(cats, txs, budgets, debts)
     }
 
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
@@ -160,5 +165,22 @@ class BackupManager @Inject constructor(
         id = getLong("id"),
         categoryId = if (isNull("categoryId")) null else getLong("categoryId"),
         limitAmount = getLong("limitAmount"),
+    )
+
+    private fun DebtEntity.toJson() = JSONObject().apply {
+        put("id", id); put("person", person); put("amount", amount); put("returned", returned)
+        put("givenAt", givenAt); put("note", note); put("closedAt", closedAt ?: JSONObject.NULL)
+        put("createdAt", createdAt)
+    }
+
+    private fun JSONObject.toDebt() = DebtEntity(
+        id = getLong("id"),
+        person = optString("person"),
+        amount = getLong("amount"),
+        returned = optLong("returned"),
+        givenAt = getLong("givenAt"),
+        note = optString("note"),
+        closedAt = if (isNull("closedAt")) null else optLong("closedAt"),
+        createdAt = optLong("createdAt", System.currentTimeMillis()),
     )
 }
