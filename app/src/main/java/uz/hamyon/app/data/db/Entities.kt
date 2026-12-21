@@ -57,3 +57,27 @@ data class BudgetEntity(
     val categoryId: Long?,
     val limitAmount: Long,
 )
+
+/**
+ * Money lent to someone. [returned] grows with each (partial) return; the debt is closed when it
+ * reaches [amount]. Added in database version 2.
+ */
+@Entity(tableName = "debts", indices = [Index("givenAt")])
+data class DebtEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Who the money was given to. */
+    val person: String,
+    /** Always positive, whole so'm. */
+    val amount: Long,
+    /** How much has come back so far, 0..amount. */
+    val returned: Long = 0,
+    /** When the money was given, epoch millis (date and time). */
+    val givenAt: Long,
+    val note: String = "",
+    /** When the debt was fully returned, epoch millis, or null while it is open. */
+    val closedAt: Long? = null,
+    val createdAt: Long = System.currentTimeMillis(),
+) {
+    val remaining: Long get() = (amount - returned).coerceAtLeast(0)
+    val isClosed: Boolean get() = remaining == 0L
+}

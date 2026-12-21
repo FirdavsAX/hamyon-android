@@ -24,7 +24,9 @@ object AppModule {
     @Provides
     @Singleton
     fun database(@ApplicationContext context: Context): HamyonDatabase =
-        Room.databaseBuilder(context, HamyonDatabase::class.java, "hamyon.db").build()
+        Room.databaseBuilder(context, HamyonDatabase::class.java, "hamyon.db")
+            .addMigrations(*HamyonDatabase.ALL_MIGRATIONS)
+            .build()
 
     @Provides
     @Singleton

@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,6 +48,7 @@ import uz.hamyon.app.data.HamyonRepository
 import uz.hamyon.app.data.TxItem
 import uz.hamyon.app.domain.BudgetCalculator
 import uz.hamyon.app.domain.BudgetProgress
+import uz.hamyon.app.domain.DebtSummary
 import uz.hamyon.app.domain.Money
 import uz.hamyon.app.ui.components.BudgetSummary
 import uz.hamyon.app.ui.components.Card
@@ -68,6 +71,7 @@ data class HomeState(
     val expense: Long = 0,
     val budget: BudgetProgress? = null,
     val recent: List<TxItem> = emptyList(),
+    val debts: DebtSummary = DebtSummary(0, 0, 0),
 ) {
     val balance: Long get() = income - expense
 }
@@ -78,7 +82,7 @@ class HomeViewModel @Inject constructor(repo: HamyonRepository) : ViewModel() {
     val month = MutableStateFlow(YearMonth.now())
 
     val state: StateFlow<HomeState> = month.flatMapLatest { ym ->
-        combine(repo.transactionsIn(ym), repo.budgets) { txs, budgets ->
+        combine(repo.transactionsIn(ym), repo.budgets, repo.debts) { txs, budgets, debts ->
             val income = txs.filter { it.tx.isIncome }.sumOf { it.tx.amount }
             val expense = txs.filter { !it.tx.isIncome }.sumOf { it.tx.amount }
             val overall = budgets.firstOrNull { it.categoryId == null }
@@ -90,6 +94,7 @@ class HomeViewModel @Inject constructor(repo: HamyonRepository) : ViewModel() {
                 expense = expense,
                 budget = overall?.let { BudgetCalculator.progress(it.limitAmount, expense, daysLeft) },
                 recent = txs.take(8),
+                debts = DebtSummary.of(debts),
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeState())
@@ -102,6 +107,7 @@ fun HomeScreen(
     onOpenBudgets: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenTransaction: (Long) -> Unit,
+    onOpenDebts: () -> Unit,
     vm: HomeViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
@@ -164,6 +170,32 @@ fun HomeScreen(
             item {
                 Card(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), onClick = onOpenBudgets, padding = 14.dp) {
                     BudgetSummary(b)
+                }
+            }
+        }
+        item {
+            Card(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), onClick = onOpenDebts, padding = 14.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(c.accentBg),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Rounded.Handshake, null, tint = c.accent, modifier = Modifier.size(22.dp)) }
+                    Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(R.string.debts_title), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            if (s.debts.openCount > 0) {
+                                stringResource(R.string.debts_open_count, s.debts.openCount)
+                            } else {
+                                stringResource(R.string.debts_none_short)
+                            },
+                            fontSize = 12.sp,
+                            color = c.muted,
+                        )
+                    }
+                    if (s.debts.outstanding > 0) {
+                        Text(money(s.debts.outstanding), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.muted)
                 }
             }
         }

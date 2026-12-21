@@ -95,3 +95,27 @@ interface BudgetDao {
     @Query("DELETE FROM budgets")
     suspend fun deleteAll()
 }
+
+@Dao
+interface DebtDao {
+    @Query("SELECT * FROM debts ORDER BY givenAt DESC, id DESC")
+    fun observeAll(): Flow<List<DebtEntity>>
+
+    @Query("SELECT * FROM debts ORDER BY givenAt DESC, id DESC")
+    suspend fun getAll(): List<DebtEntity>
+
+    @Query("SELECT * FROM debts WHERE id = :id")
+    suspend fun getById(id: Long): DebtEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(debt: DebtEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(items: List<DebtEntity>)
+
+    @Delete
+    suspend fun delete(debt: DebtEntity)
+
+    @Query("DELETE FROM debts")
+    suspend fun deleteAll()
+}

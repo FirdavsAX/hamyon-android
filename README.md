@@ -6,6 +6,7 @@ All financial data stays on the device: no accounts, no cloud, no analytics.
 ## Features
 
 - Expenses and income with categories, notes, tags and receipt photos or screenshots
+- Debts: money lent to people, with who, amount, date and time, partial or full returns
 - Monthly balance, overall and per-category budgets (amber at 80%, red at 100%)
 - Statistics: spending by category (donut) and the last 6 months
 - History with search, filters and swipe-to-delete with Undo

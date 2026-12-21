@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import uz.hamyon.app.data.db.BudgetEntity
 import uz.hamyon.app.data.db.CategoryEntity
+import uz.hamyon.app.data.db.DebtEntity
 import uz.hamyon.app.data.db.HamyonDatabase
 import uz.hamyon.app.data.db.TransactionEntity
 import uz.hamyon.app.di.AppScope
@@ -28,9 +29,11 @@ class HamyonRepository @Inject constructor(
     private val categoryDao = db.categoryDao()
     private val txDao = db.transactionDao()
     private val budgetDao = db.budgetDao()
+    private val debtDao = db.debtDao()
 
     val categories: Flow<List<CategoryEntity>> = categoryDao.observeAll()
     val budgets: Flow<List<BudgetEntity>> = budgetDao.observeAll()
+    val debts: Flow<List<DebtEntity>> = debtDao.observeAll()
 
     val transactions: Flow<List<TxItem>> =
         combine(txDao.observeAll(), categories) { txs, cats -> join(txs, cats) }
@@ -108,6 +111,40 @@ class HamyonRepository @Inject constructor(
         changed()
     }
 
+    // ---- Debts (money lent to people) ----
+    suspend fun getDebt(id: Long): DebtEntity? = debtDao.getById(id)
+
+    suspend fun saveDebt(debt: DebtEntity): Long = debtDao.upsert(debt.normalized())
+
+    suspend fun deleteDebt(debt: DebtEntity) = debtDao.delete(debt)
+
+    /** Records that [amount] came back. Amounts above what is left are capped. */
+    suspend fun addDebtReturn(id: Long, amount: Long) {
+        val d = debtDao.getById(id) ?: return
+        if (amount <= 0) return
+        debtDao.upsert(d.copy(returned = d.returned + amount).normalized())
+    }
+
+    suspend fun markDebtReturned(id: Long) {
+        val d = debtDao.getById(id) ?: return
+        debtDao.upsert(d.copy(returned = d.amount).normalized())
+    }
+
+    /** Opens a closed debt again (for example after marking it returned by mistake). */
+    suspend fun reopenDebt(id: Long) {
+        val d = debtDao.getById(id) ?: return
+        debtDao.upsert(d.copy(returned = 0, closedAt = null))
+    }
+
+    private fun DebtEntity.normalized(): DebtEntity {
+        val r = returned.coerceIn(0, amount)
+        val closed = r >= amount
+        return copy(
+            returned = r,
+            closedAt = if (closed) (closedAt ?: System.currentTimeMillis()) else null,
+        )
+    }
+
     suspend fun widgetSnapshot(month: YearMonth = YearMonth.now()): WidgetSnapshot {
         val txs = txDao.getBetween(Months.startMillis(month), Months.endMillis(month))
         val income = txs.filter { it.isIncome }.sumOf { it.amount }
@@ -120,12 +157,20 @@ class HamyonRepository @Inject constructor(
     suspend fun snapshotAll(): Triple<List<CategoryEntity>, List<TransactionEntity>, List<BudgetEntity>> =
         Triple(categoryDao.getAll(), txDao.getAll(), budgetDao.getAll())
 
+    suspend fun allDebts(): List<DebtEntity> = debtDao.getAll()
+
     suspend fun replaceAll(
         categories: List<CategoryEntity>,
         transactions: List<TransactionEntity>,
         budgets: List<BudgetEntity>,
+        /** null (a backup from before debts existed) keeps the current debts. */
+        debts: List<DebtEntity>? = null,
     ) {
         db.withTransaction {
+            if (debts != null) {
+                debtDao.deleteAll()
+                debtDao.insertAll(debts)
+            }
             budgetDao.deleteAll()
             txDao.deleteAll()
             categoryDao.deleteAll()
