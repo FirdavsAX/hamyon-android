@@ -38,7 +38,7 @@ class MigrationTest {
     private val name = "migration-test.db"
 
     @Test
-    fun v1DataIsKeptAfterUpgrade() = runBlocking {
+    fun v1DataIsKeptAfterUpgrade(): Unit = runBlocking {
         context.deleteDatabase(name)
 
         val v1 = Room.databaseBuilder(context, HamyonDatabaseV1::class.java, name).build()

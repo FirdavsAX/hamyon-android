@@ -25,6 +25,6 @@ class DebtSummaryTest {
 
     @Test
     fun emptyList() {
-        assertEquals(DebtSummary(0, 0, 0), DebtSummary.of(emptyList()))
+        assertEquals(DebtSummary(0, 0, 0), DebtSummary.of(emptyList<DebtEntity>()))
     }
 }
